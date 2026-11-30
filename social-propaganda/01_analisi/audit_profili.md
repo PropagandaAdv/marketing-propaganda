@@ -21,7 +21,7 @@
 
 **3 bio (max 150 caratteri, verificati):**
 1. Progettiamo siti web per aziende italiane. Il design che porta clienti. Scrivi SITO in DM: anteprima gratuita del tuo nuovo sito 👇  (130 car.)
-2. Siti web su misura per PMI · Design + risultati misurabili · Reggiolo (RE) · Scrivi SITO per l'anteprima gratuita.  (111 car.)
+2. Siti web su misura per PMI · Design + risultati misurabili · Reggiolo (RE) · Scrivi SITO per l'anteprima gratuita.  (114 car.)
 3. Il tuo sito, progettato per portarti clienti. Anteprima gratuita del tuo nuovo sito: scrivici SITO 👇  (100 car.)
 
 Consiglio: la 1 per IG/FB, la 3 per TikTok (più corta). Test A/B dopo 4 settimane.
