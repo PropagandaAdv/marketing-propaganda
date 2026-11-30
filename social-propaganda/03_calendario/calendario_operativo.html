@@ -1,0 +1,670 @@
+<title>Calendario social Propaganda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: testata, istruzioni in 3 passi, calendario di dicembre (agenda su telefono), una scheda per ogni uscita con cosa fornire e prompt. */
+:root{
+  --bg:#F5F6FB; --surface:#FFFFFF; --ink:#12142A; --muted:#565B73; --line:#DFE2EE;
+  --brand:#233DFF; --brand-ink:#FFFFFF; --soft:#EEF0FA;
+  --clip:#8A4B06; --clip-bg:#FDEFCF;
+  --prod:#1A2ECC; --prod-bg:#E3E7FF;
+  --pub:#0B6B42; --pub-bg:#D5F2E4;
+  --rev:#4A4F68; --rev-bg:#E9ECF5;
+  --code-bg:#0E1022; --code-ink:#E8EAF8;
+  --font:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C0E1A; --surface:#151829; --ink:#F1F2FA; --muted:#A7ABC4; --line:#2A2E45;
+  --brand:#8794FF; --brand-ink:#0C0E1A; --soft:#1B1F36;
+  --clip:#F5C26B; --clip-bg:#3A2A0C; --prod:#A9B4FF; --prod-bg:#1E2556;
+  --pub:#7BE0B0; --pub-bg:#0F3325; --rev:#A7ABC4; --rev-bg:#1F2338;
+  --code-bg:#080A16; --code-ink:#E8EAF8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C0E1A; --surface:#151829; --ink:#F1F2FA; --muted:#A7ABC4; --line:#2A2E45;
+  --brand:#8794FF; --brand-ink:#0C0E1A; --soft:#1B1F36;
+  --clip:#F5C26B; --clip-bg:#3A2A0C; --prod:#A9B4FF; --prod-bg:#1E2556;
+  --pub:#7BE0B0; --pub-bg:#0F3325; --rev:#A7ABC4; --rev-bg:#1F2338;
+  --code-bg:#080A16; --code-ink:#E8EAF8; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--font);
+  padding-block:0 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:var(--brand)}
+h1,h2,h3,h4{text-wrap:balance;margin:0}
+p{margin:0}
+.small{font-size:13px;color:var(--muted)}
+
+/* testata */
+.top{padding:40px 0 8px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--brand)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.12;font-weight:700;margin-top:10px}
+.sub-h{color:var(--muted);margin-top:10px;max-width:60ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{display:inline-block;font-size:12.5px;font-weight:500;line-height:1.25;padding:4px 8px;border-radius:6px;text-decoration:none;
+  overflow-wrap:anywhere}
+.chip.clip{background:var(--clip-bg);color:var(--clip)}
+.chip.prod{background:var(--prod-bg);color:var(--prod)}
+.chip.pub{background:var(--pub-bg);color:var(--pub);font-weight:600}
+.chip.rev{background:var(--rev-bg);color:var(--rev)}
+.progress{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:14px;color:var(--muted)}
+.bar{flex:0 1 220px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .25s}
+
+h2{font-size:22px;font-weight:700;margin:44px 0 14px}
+
+/* come si usa */
+.steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.step h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.step p{font-size:14.5px;color:var(--muted)}
+.step h3::before{counter-increment:s;content:counter(s);display:inline-flex;width:24px;height:24px;border-radius:50%;
+  background:var(--brand);color:var(--brand-ink);font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-right:8px}
+.where{margin-top:12px;background:var(--soft);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--muted)}
+.where code{font-family:var(--mono);font-size:12.5px;background:var(--surface);padding:1px 6px;border-radius:5px;color:var(--ink);overflow-wrap:anywhere}
+
+/* calendario */
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px 8px;min-height:104px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.day.off{background:transparent;border-style:dashed}
+.day .dn{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.day .chip{font-size:11.5px;padding:3px 5px}
+.day.empty .dn{font-weight:400;opacity:.7}
+@media (max-width:760px){
+  .cal-head{display:none}
+  .cal{grid-template-columns:1fr}
+  .day.empty{display:none}
+  .day{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:6px 8px}
+  .day .dn{flex:0 0 100%;font-size:13px;color:var(--ink)}
+  .day .chip{font-size:13px;padding:4px 8px}
+}
+
+/* schede */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:18px;scroll-margin-top:16px;min-width:0}
+.ch{display:flex;gap:18px;align-items:flex-start}
+.date{flex:0 0 68px;text-align:center;background:var(--brand);color:var(--brand-ink);border-radius:14px;padding:8px 4px;line-height:1.1}
+.date .dow{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.date .dd{display:block;font-size:30px;font-weight:700}
+.date .mm{display:block;font-size:12px;font-weight:500;text-transform:uppercase}
+.head{min-width:0}
+.head h3{font-size:clamp(18px,2.6vw,22px);font-weight:700;line-height:1.25}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{font-size:12px;font-weight:500;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill.fmt{background:var(--prod-bg);color:var(--prod);font-weight:600}
+.pill.ctaA{background:var(--rev-bg);color:var(--rev)}
+.pill.ctaB{background:var(--clip-bg);color:var(--clip)}
+.pill.ctaC{background:var(--pub-bg);color:var(--pub);font-weight:600}
+.hook{margin-top:10px;font-size:14.5px;color:var(--muted)}
+.hook b{color:var(--ink)}
+.cols{display:grid;gap:22px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);margin-top:20px}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)} .ch{flex-direction:column} .date{flex:none;width:76px}}
+h4{font-size:13px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.checks label{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:10px;padding:10px 12px;cursor:pointer}
+.checks input{margin-top:4px;width:18px;height:18px;accent-color:var(--brand);flex:none}
+.checks .t{display:block;font-size:14.5px}
+.checks .due{display:block;font-size:12.5px;font-weight:600;color:var(--clip);margin-top:2px}
+.checks input:checked + span .t{text-decoration:line-through;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.when{text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;padding-left:10px}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px}
+.links{margin-top:10px;font-size:14px}
+.prompt{margin-top:22px;display:grid;gap:12px}
+.pbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.prow{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.copy{font:600 14px var(--font);background:var(--brand);color:var(--brand-ink);border:0;border-radius:9px;padding:9px 16px;cursor:pointer;min-width:84px}
+.copy:hover{filter:brightness(1.08)}
+.copy:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.copy.done{background:var(--pub);color:#fff}
+pre.code{margin:10px 0 0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px;font:400 12.5px/1.6 var(--mono);
+  white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+pre.plain{margin:8px 0 0;background:var(--soft);border-radius:10px;padding:12px;font:400 13.5px/1.6 var(--font);white-space:pre-wrap;color:var(--ink)}
+details.sub{margin-top:10px}
+summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--brand)}
+
+.rev{list-style:none;padding:0;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.rev li{display:flex;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rev li:last-child{border-bottom:0}
+.rev .when{font-weight:600;min-width:120px;font-variant-numeric:tabular-nums}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+footer code{font-family:var(--mono);font-size:12px;background:var(--soft);padding:1px 6px;border-radius:5px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">Propaganda Adv · dicembre 2026</p>
+  <h1>Calendario social: cosa fornire e cosa chiedere a Claude</h1>
+  <p class="sub-h">Sette uscite su Instagram, Facebook e TikTok. Per ognuna: le clip da caricare, le scadenze e il prompt già pronto da incollare.</p>
+  <div class="legend" aria-label="Legenda">
+    <span class="chip clip">Clip o conferma da te</span>
+    <span class="chip prod">Produzione con Claude Code</span>
+    <span class="chip pub">Pubblicazione</span>
+    <span class="chip rev">Revisione del lunedì</span>
+  </div>
+  <div class="progress"><span id="pcount">0 di 19 cose fatte</span><span class="bar"><i id="pbar"></i></span></div>
+</header>
+
+<h2>Come si usa</h2>
+<div class="steps">
+  <div class="step"><h3>Fornisci</h3><p>Controlla nella scheda cosa serve e carica le clip in <code>clips/&lt;data&gt;_&lt;nome&gt;/</code> entro la scadenza. Tre uscite non richiedono nessuna ripresa.</p></div>
+  <div class="step"><h3>Incolla il prompt</h3><p>Apri Claude Code nella cartella del progetto e incolla il comando rapido (o il prompt completo) della scheda.</p></div>
+  <div class="step"><h3>Controlla e pubblica</h3><p>Rivedi video, cover e caption in <code>out/</code>. Poi pubblica su Instagram, Facebook e TikTok e rispondi ai commenti.</p></div>
+</div>
+<div class="where"><b>Dove lavori:</b> repository <code>PropagandaAdv/marketing-propaganda</code>, branch <code>claude/tender-franklin-e4qa3t</code>, cartella <code>social-propaganda/</code>. La cattura automatica dei siti usa Playwright: è già installato nelle sessioni cloud; in locale serve Node con Playwright.</div>
+
+<h2>Dicembre 2026</h2>
+<div class="cal-head" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div>
+<div class="cal"><div class="day off"><span class="dn">lun 30 nov</span><a class="chip clip" href="#uscita-1">Conferma · Magface</a></div><div class="day"><span class="dn">mar 1 dic</span><a class="chip prod" href="#uscita-1">Prod. · Magface</a></div><div class="day"><span class="dn">mer 2</span><a class="chip pub" href="#uscita-1">18:30 Pubblica · Magface</a></div><div class="day empty"><span class="dn">gio 3</span></div><div class="day empty"><span class="dn">ven 4</span></div><div class="day empty"><span class="dn">sab 5</span></div><div class="day empty"><span class="dn">dom 6</span></div><div class="day"><span class="dn">lun 7</span><a class="chip clip" href="#uscita-2">Clip · Prima schermata</a><a class="chip rev" href="#revisioni">Revisione settimanale</a></div><div class="day empty"><span class="dn">mar 8</span></div><div class="day"><span class="dn">mer 9</span><a class="chip pub" href="#uscita-2">18:30 Pubblica · Prima schermata</a><a class="chip prod" href="#uscita-2">Prod. · Prima schermata</a><a class="chip clip" href="#uscita-3">Conferma · Come una volta</a></div><div class="day"><span class="dn">gio 10</span><a class="chip prod" href="#uscita-3">Prod. · Come una volta</a></div><div class="day"><span class="dn">ven 11</span><a class="chip pub" href="#uscita-3">18:30 Pubblica · Come una volta</a></div><div class="day empty"><span class="dn">sab 12</span></div><div class="day empty"><span class="dn">dom 13</span></div><div class="day"><span class="dn">lun 14</span><a class="chip clip" href="#uscita-4">Conferma · Prima/Dopo</a><a class="chip rev" href="#revisioni">Revisione settimanale</a></div><div class="day"><span class="dn">mar 15</span><a class="chip prod" href="#uscita-4">Prod. · Prima/Dopo</a></div><div class="day"><span class="dn">mer 16</span><a class="chip pub" href="#uscita-4">18:30 Pubblica · Prima/Dopo</a><a class="chip clip" href="#uscita-5">Clip · Metodo</a></div><div class="day"><span class="dn">gio 17</span><a class="chip prod" href="#uscita-5">Prod. · Metodo</a><a class="chip clip" href="#uscita-6">Conferma · Iride Acque</a></div><div class="day"><span class="dn">ven 18</span><a class="chip pub" href="#uscita-5">18:30 Pubblica · Metodo</a><a class="chip prod" href="#uscita-6">Prod. · Iride Acque</a></div><div class="day empty"><span class="dn">sab 19</span></div><div class="day empty"><span class="dn">dom 20</span></div><div class="day"><span class="dn">lun 21</span><a class="chip pub" href="#uscita-6">18:30 Pubblica · Iride Acque</a><a class="chip clip" href="#uscita-7">Clip · Dopo il lancio</a><a class="chip rev" href="#revisioni">Revisione settimanale</a></div><div class="day"><span class="dn">mar 22</span><a class="chip prod" href="#uscita-7">Prod. · Dopo il lancio</a></div><div class="day"><span class="dn">mer 23</span><a class="chip pub" href="#uscita-7">18:30 Pubblica · Dopo il lancio</a></div><div class="day empty"><span class="dn">gio 24</span></div><div class="day empty"><span class="dn">ven 25</span></div><div class="day empty"><span class="dn">sab 26</span></div><div class="day empty"><span class="dn">dom 27</span></div><div class="day"><span class="dn">lun 28</span><a class="chip rev" href="#revisioni">Revisione settimanale</a></div><div class="day empty"><span class="dn">mar 29</span></div><div class="day empty"><span class="dn">mer 30</span></div><div class="day empty"><span class="dn">gio 31</span></div><div class="day off empty"><span class="dn">ven 1 gen</span></div><div class="day off empty"><span class="dn">sab 2</span></div><div class="day off empty"><span class="dn">dom 3</span></div></div>
+<p class="small" style="margin-top:10px">Tocca un riquadro per saltare alla scheda. Ogni pubblicazione è alle 18:30 (orario da validare con gli Insights dopo 2–3 settimane). Tutto è anche su <a href="https://app.clickup.com/9012437989/v/l/li/1500640000006604" target="_blank" rel="noopener">ClickUp</a>.</p>
+
+<h2>Le sette uscite</h2>
+
+<article class="card" id="uscita-1">
+  <header class="ch">
+    <div class="date"><span class="dow">mer</span><span class="dd">02</span><span class="mm">dic</span></div>
+    <div class="head">
+      <h3>Magface: la tecnologia spiegata dal sito</h3>
+      <div class="meta"><span class="pill fmt">F01 Website Showcase</span><span class="pill ">Scoperta</span><span class="pill ctaB">CTA B</span><span class="pill ">18:30 · IG, FB, TikTok</span></div>
+      <p class="hook"><b>Hook:</b> Come spieghi una tecnologia che nessuno conosce? Con il sito giusto.</p>
+    </div>
+  </header>
+  <div class="cols">
+    <section class="provide">
+      <h4>Cosa devi fornire</h4>
+      <ul class="checks"><li><label><input type="checkbox" data-key="u1-p0"><span><span class="t">Conferma URL e consenso per Magface (https://www.magface.it/). Nessuna clip da registrare.</span><span class="due">entro lun 30/11</span></span></label></li><li><label><input type="checkbox" data-key="u1-p1"><span><span class="t">Rivedi video, cover e caption (10 minuti).</span><span class="due">entro mar 01/12</span></span></label></li></ul>
+      
+    </section>
+    <section class="dl">
+      <h4>Scadenze</h4>
+      <table><tbody><tr><td>Conferma consenso</td><td class="when">lun 30/11, 20:00</td></tr><tr><td>Produzione con Claude Code</td><td class="when">mar 01/12, 18:00</td></tr><tr><td>Pubblicazione</td><td class="when">mer 02/12, 18:30</td></tr></tbody></table>
+      <p class="note">Può partire oggi: la cattura del sito è automatica e già provata.</p>
+      <p class="links"><a href="https://app.clickup.com/t/1amubx2c0wg" target="_blank" rel="noopener">Task su ClickUp</a></p>
+    </section>
+  </div>
+  <section class="prompt">
+    <h4>Prompt per Claude Code</h4>
+    <div class="pbox">
+      <div class="prow"><div><b>Comando rapido</b><p class="small">Se Claude Code è aperto nella cartella del progetto.</p></div>
+        <button type="button" class="copy" data-target="q1">Copia</button></div>
+      <pre id="q1" class="code">Esegui prompts/contenuti/2026-12-02_magface-showcase.md</pre>
+    </div>
+    <div class="pbox">
+      <div class="prow"><div><b>Prompt completo</b><p class="small">Autosufficiente: incollalo così com’è.</p></div>
+        <button type="button" class="copy" data-target="f1">Copia</button></div>
+      <details class="sub"><summary>Mostra il testo del prompt</summary><pre id="f1" class="code">Esegui il master prompt prompts/formati/F01_website-showcase.md per questo contenuto, con le variabili qui sotto.
+Non ci sono clip da usare: cattura tu il sito con prompts/formati/tools/capture_site.js (banner cookie su “Rifiuta”, nessun form, nessun login).
+Output in out/2026-12-02_magface-showcase/.
+
+VARIABILI
+CONTENUTO_SLUG:        2026-12-02_magface-showcase
+CARTELLA_CLIP:         ./clips/2026-12-02_magface-showcase/
+CARTELLA_OUTPUT:       ./out/2026-12-02_magface-showcase/
+PROGETTO / CLIENTE:    Magface (Bassi Group International) — https://www.magface.it/
+SETTORE:               architettura e materiali
+URL_SITO:              https://www.magface.it/
+HOOK_PRINCIPALE:       Come spieghi una tecnologia che nessuno conosce? Con il sito giusto.
+HOOK_ALTERNATIVI:      Superfici che si sostituiscono. Non si demoliscono. (titolo del sito)  |  Questo sito spiega in 5 secondi una tecnologia nuova
+SEZIONI_DA_EVIDENZIARE: Tecnologia · Superfici magnetiche · Applicazioni (voci del menu del sito)
+LIVELLO_CTA:           B
+CTA_TESTO:             Vuoi l&#x27;anteprima del tuo nuovo sito? Scrivi SITO
+DATI_REALI:            nessun numero. Citabile solo il titolo dell&#x27;hero &quot;Superfici che si sostituiscono. Non si demoliscono.&quot; e i nomi delle sezioni del menu.
+HANDLE_FIRMA:          @propagandaadv____ (TikTok: @propagandaadv0)
+LINK_BIO:              https://calendly.com/info-43026/presentazione-per-sito-web
+AUDIO:                 nessuno nel file; si aggiunge in app
+
+TESTI E STRUTTURA
+- Hook (0–2 s): Come spieghi una tecnologia che nessuno conosce? Con il sito giusto.
+- Callout 1–3: nomi reali delle sezioni → Tecnologia · Superfici magnetiche · Applicazioni (voci del menu del sito)
+- End card: «Vuoi l&#x27;anteprima del tuo nuovo sito? Scrivi SITO» · @propagandaadv____
+
+Regole: nessun claim fuori da DATI_REALI, nessun dato personale a schermo, nessuna musica nel file. Prima di consegnare mostrami lo storyboard, la preview a bassa risoluzione e il report del controllo qualità.</pre></details>
+    </div>
+  </section>
+</article>
+<article class="card" id="uscita-2">
+  <header class="ch">
+    <div class="date"><span class="dow">mer</span><span class="dd">09</span><span class="mm">dic</span></div>
+    <div class="head">
+      <h3>3 cose che la prima schermata di un sito deve far capire</h3>
+      <div class="meta"><span class="pill fmt">F02 Volto + sito</span><span class="pill ">Fiducia</span><span class="pill ctaA">CTA A</span><span class="pill ">18:30 · IG, FB, TikTok</span></div>
+      <p class="hook"><b>Hook:</b> Il tuo sito ha 3 secondi. Ecco cosa deve far capire.</p>
+    </div>
+  </header>
+  <div class="cols">
+    <section class="provide">
+      <h4>Cosa devi fornire</h4>
+      <ul class="checks"><li><label><input type="checkbox" data-key="u2-p0"><span><span class="t">3 take selfie verticali 9:16 dello script (20–35 s ciascuno): luce naturale davanti a una finestra, telefono fermo all’altezza degli occhi, audio acceso. File: 01_take1.mp4, 02_take2.mp4, 03_take3.mp4</span><span class="due">entro lun 07/12</span></span></label></li><li><label><input type="checkbox" data-key="u2-p1"><span><span class="t">1 take dell’hook detto con più energia (3–4 s). File: 04_hook.mp4</span><span class="due">entro lun 07/12</span></span></label></li><li><label><input type="checkbox" data-key="u2-p2"><span><span class="t">Adatta lo script alle tue parole (bozza nel riquadro sotto).</span><span class="due">entro lun 07/12</span></span></label></li><li><label><input type="checkbox" data-key="u2-p3"><span><span class="t">Rivedi video, cover e caption (15 minuti).</span><span class="due">entro mer 09/12</span></span></label></li></ul>
+      <details class="sub"><summary>Bozza dello script da adattare</summary><pre class="plain">Il tuo sito ha pochi secondi per rispondere a tre domande.
+Uno: cosa fate? Due: per chi? Tre: cosa devo fare adesso?
+Prendi la prima schermata di un sito aziendale, senza scorrere. Se queste tre risposte non ci sono, la persona se ne va.
+Per questo la prima schermata si disegna prima di tutto il resto: un titolo che dice cosa fai, una frase per chi, un solo pulsante chiaro.
+Guarda il tuo sito adesso, senza scorrere. Riesci a rispondere a tutte e tre?</pre></details>
+    </section>
+    <section class="dl">
+      <h4>Scadenze</h4>
+      <table><tbody><tr><td>Clip in clips/2026-12-09_prima-schermata/</td><td class="when">lun 07/12, 18:00</td></tr><tr><td>Produzione con Claude Code</td><td class="when">mer 09/12, 12:00</td></tr><tr><td>Pubblicazione</td><td class="when">mer 09/12, 18:30</td></tr></tbody></table>
+      <p class="note">Martedì 8/12 è festivo: la produzione si fa la mattina del 9.</p>
+      <p class="links"><a href="https://app.clickup.com/t/1amubx2c0wh" target="_blank" rel="noopener">Task su ClickUp</a></p>
+    </section>
+  </div>
+  <section class="prompt">
+    <h4>Prompt per Claude Code</h4>
+    <div class="pbox">
+      <div class="prow"><div><b>Comando rapido</b><p class="small">Se Claude Code è aperto nella cartella del progetto.</p></div>
+        <button type="button" class="copy" data-target="q2">Copia</button></div>
+      <pre id="q2" class="code">Esegui prompts/contenuti/2026-12-09_prima-schermata.md</pre>
+    </div>
+    <div class="pbox">
+      <div class="prow"><div><b>Prompt completo</b><p class="small">Autosufficiente: incollalo così com’è.</p></div>
+        <button type="button" class="copy" data-target="f2">Copia</button></div>
+      <details class="sub"><summary>Mostra il testo del prompt</summary><pre id="f2" class="code">Esegui il master prompt prompts/formati/F02_volto-e-sito.md per questo contenuto, con le variabili qui sotto.
+Usa le clip in clips/2026-12-09_prima-schermata/ (le ho caricate).
+Output in out/2026-12-09_prima-schermata/.
+
+VARIABILI
+CONTENUTO_SLUG:        2026-12-09_prima-schermata
+CARTELLA_CLIP:         ./clips/2026-12-09_prima-schermata/
+CARTELLA_OUTPUT:       ./out/2026-12-09_prima-schermata/
+PROGETTO / CLIENTE:    Biochem Solution — http://www.biochemsolution.it/ (come esempio di B-roll)
+SETTORE:               laboratori e strumentazione
+URL_SITO:              http://www.biochemsolution.it/
+HOOK_PRINCIPALE:       Il tuo sito ha 3 secondi. Ecco cosa deve far capire.
+HOOK_ALTERNATIVI:      La prima schermata del tuo sito risponde a 3 domande?  |  Perché il tuo sito perde le persone nei primi secondi
+SEZIONI_DA_EVIDENZIARE: — (il B-roll mostra la hero e il menu; descrivere solo ciò che si vede)
+LIVELLO_CTA:           A
+CTA_TESTO:             Salva per quando rifai il sito · Segui per altri consigli di design
+DATI_REALI:            nessun numero. Scheda progetto: sezioni Prodotti, Service e tarature, Promo e novità, Settori e Contatti; contatto e catalogo PDF.
+HANDLE_FIRMA:          @propagandaadv____ (TikTok: @propagandaadv0)
+LINK_BIO:              https://calendly.com/info-43026/presentazione-per-sito-web
+AUDIO:                 nessuno nel file; si aggiunge in app
+
+TESTI E STRUTTURA
+- Hook (0–2,5 s): Il tuo sito ha 3 secondi. Ecco cosa deve far capire.
+- Parole chiave a schermo: 1 per punto (3 punti)
+- End card: «Salva per quando rifai il sito · Segui per altri consigli di design» · @propagandaadv____
+
+**SCRIPT (bozza da adattare):**
+&gt; Il tuo sito ha pochi secondi per rispondere a tre domande.
+&gt; Uno: cosa fate? Due: per chi? Tre: cosa devo fare adesso?
+&gt; Prendi la prima schermata di un sito aziendale, senza scorrere. Se queste tre risposte non ci sono, la persona se ne va.
+&gt; Per questo la prima schermata si disegna prima di tutto il resto: un titolo che dice cosa fai, una frase per chi, un solo pulsante chiaro.
+&gt; Guarda il tuo sito adesso, senza scorrere. Riesci a rispondere a tutte e tre?
+
+Regole: nessun claim fuori da DATI_REALI, nessun dato personale a schermo, nessuna musica nel file. Prima di consegnare mostrami lo storyboard, la preview a bassa risoluzione e il report del controllo qualità.</pre></details>
+    </div>
+  </section>
+</article>
+<article class="card" id="uscita-3">
+  <header class="ch">
+    <div class="date"><span class="dow">ven</span><span class="dd">11</span><span class="mm">dic</span></div>
+    <div class="head">
+      <h3>Come una volta: il negozio online di una pasticceria</h3>
+      <div class="meta"><span class="pill fmt">F01 Website Showcase</span><span class="pill ">Scoperta → Conversione</span><span class="pill ctaB">CTA B</span><span class="pill ">18:30 · IG, FB, TikTok</span></div>
+      <p class="hook"><b>Hook:</b> Una pasticceria che vende solo online: ecco il suo negozio.</p>
+    </div>
+  </header>
+  <div class="cols">
+    <section class="provide">
+      <h4>Cosa devi fornire</h4>
+      <ul class="checks"><li><label><input type="checkbox" data-key="u3-p0"><span><span class="t">Conferma URL e consenso per Come una volta (https://www.comeunavolta.shop/). Nessuna clip da registrare.</span><span class="due">entro mer 09/12</span></span></label></li><li><label><input type="checkbox" data-key="u3-p1"><span><span class="t">Rivedi video, cover e caption (10 minuti).</span><span class="due">entro gio 10/12</span></span></label></li></ul>
+      
+    </section>
+    <section class="dl">
+      <h4>Scadenze</h4>
+      <table><tbody><tr><td>Conferma consenso</td><td class="when">mer 09/12, 18:00</td></tr><tr><td>Produzione con Claude Code</td><td class="when">gio 10/12, 18:00</td></tr><tr><td>Pubblicazione</td><td class="when">ven 11/12, 18:30</td></tr></tbody></table>
+      <p class="note">Il fatturato (~3.500 €/mese dopo circa 6 mesi, dal sito) va solo in caption, come dato dichiarato. Cattura solo pagine pubbliche: niente carrello o checkout.</p>
+      <p class="links"><a href="https://app.clickup.com/t/1amubx2c0wj" target="_blank" rel="noopener">Task su ClickUp</a></p>
+    </section>
+  </div>
+  <section class="prompt">
+    <h4>Prompt per Claude Code</h4>
+    <div class="pbox">
+      <div class="prow"><div><b>Comando rapido</b><p class="small">Se Claude Code è aperto nella cartella del progetto.</p></div>
+        <button type="button" class="copy" data-target="q3">Copia</button></div>
+      <pre id="q3" class="code">Esegui prompts/contenuti/2026-12-11_come-una-volta-showcase.md</pre>
+    </div>
+    <div class="pbox">
+      <div class="prow"><div><b>Prompt completo</b><p class="small">Autosufficiente: incollalo così com’è.</p></div>
+        <button type="button" class="copy" data-target="f3">Copia</button></div>
+      <details class="sub"><summary>Mostra il testo del prompt</summary><pre id="f3" class="code">Esegui il master prompt prompts/formati/F01_website-showcase.md per questo contenuto, con le variabili qui sotto.
+Non ci sono clip da usare: cattura tu il sito con prompts/formati/tools/capture_site.js (banner cookie su “Rifiuta”, nessun form, nessun login).
+Output in out/2026-12-11_come-una-volta-showcase/.
+
+VARIABILI
+CONTENUTO_SLUG:        2026-12-11_come-una-volta-showcase
+CARTELLA_CLIP:         ./clips/2026-12-11_come-una-volta-showcase/
+CARTELLA_OUTPUT:       ./out/2026-12-11_come-una-volta-showcase/
+PROGETTO / CLIENTE:    Come una volta — https://www.comeunavolta.shop/
+SETTORE:               food e pasticceria
+URL_SITO:              https://www.comeunavolta.shop/
+HOOK_PRINCIPALE:       Una pasticceria che vende solo online: ecco il suo negozio.
+HOOK_ALTERNATIVI:      Come si fa sembrare &quot;artigianale&quot; uno schermo?  |  Un e-commerce di pasticceria progettato da zero
+SEZIONI_DA_EVIDENZIARE: home, pagina prodotto, navigazione (da scegliere dopo la cattura; mai carrello o checkout)
+LIVELLO_CTA:           B
+CTA_TESTO:             Vuoi l&#x27;anteprima del tuo nuovo sito? Scrivi SITO
+DATI_REALI:            Fatturato medio mensile dell&#x27;e-commerce ~3.500 € dopo circa 6 mesi (dichiarato nella scheda progetto del sito): usarlo **solo in caption**, con &quot;dato dichiarato&quot;, mai a schermo come promessa.
+HANDLE_FIRMA:          @propagandaadv____ (TikTok: @propagandaadv0)
+LINK_BIO:              https://calendly.com/info-43026/presentazione-per-sito-web
+AUDIO:                 nessuno nel file; si aggiunge in app
+
+TESTI E STRUTTURA
+- Hook (0–2 s): Una pasticceria che vende solo online: ecco il suo negozio.
+- Callout 1–3: nomi reali delle sezioni → home, pagina prodotto, navigazione (da scegliere dopo la cattura; mai carrello o checkout)
+- End card: «Vuoi l&#x27;anteprima del tuo nuovo sito? Scrivi SITO» · @propagandaadv____
+
+Regole: nessun claim fuori da DATI_REALI, nessun dato personale a schermo, nessuna musica nel file. Prima di consegnare mostrami lo storyboard, la preview a bassa risoluzione e il report del controllo qualità.</pre></details>
+    </div>
+  </section>
+</article>
+<article class="card" id="uscita-4">
+  <header class="ch">
+    <div class="date"><span class="dow">mer</span><span class="dd">16</span><span class="mm">dic</span></div>
+    <div class="head">
+      <h3>Il sito di Propaganda Adv, prima e dopo</h3>
+      <div class="meta"><span class="pill fmt">F03 Prima / Dopo</span><span class="pill ">Fiducia → Conversione</span><span class="pill ctaC">CTA C</span><span class="pill ">18:30 · IG, FB, TikTok</span></div>
+      <p class="hook"><b>Hook:</b> Il nostro sito faceva questo. Ora fa questo.</p>
+    </div>
+  </header>
+  <div class="cols">
+    <section class="provide">
+      <h4>Cosa devi fornire</h4>
+      <ul class="checks"><li><label><input type="checkbox" data-key="u4-p0"><span><span class="t">Conferma che il nuovo sito è online entro il 14/12 (il “dopo” è oggi lo staging). Altrimenti l’uscita si sposta o si dichiara “in arrivo”. Nessuna clip da registrare.</span><span class="due">entro lun 14/12</span></span></label></li><li><label><input type="checkbox" data-key="u4-p1"><span><span class="t">Rivedi video, cover e caption (15 minuti).</span><span class="due">entro mar 15/12</span></span></label></li></ul>
+      
+    </section>
+    <section class="dl">
+      <h4>Scadenze</h4>
+      <table><tbody><tr><td>Conferma go-live</td><td class="when">lun 14/12, 18:00</td></tr><tr><td>Produzione con Claude Code</td><td class="when">mar 15/12, 18:00</td></tr><tr><td>Pubblicazione</td><td class="when">mer 16/12, 18:30</td></tr></tbody></table>
+      <p class="note">Contenuto con CTA C: è l’unico costruito sull’offerta “Anteprima del tuo nuovo sito gratuita”.</p>
+      <p class="links"><a href="https://app.clickup.com/t/1amubx2c0wk" target="_blank" rel="noopener">Task su ClickUp</a></p>
+    </section>
+  </div>
+  <section class="prompt">
+    <h4>Prompt per Claude Code</h4>
+    <div class="pbox">
+      <div class="prow"><div><b>Comando rapido</b><p class="small">Se Claude Code è aperto nella cartella del progetto.</p></div>
+        <button type="button" class="copy" data-target="q4">Copia</button></div>
+      <pre id="q4" class="code">Esegui prompts/contenuti/2026-12-16_prima-dopo-propaganda.md</pre>
+    </div>
+    <div class="pbox">
+      <div class="prow"><div><b>Prompt completo</b><p class="small">Autosufficiente: incollalo così com’è.</p></div>
+        <button type="button" class="copy" data-target="f4">Copia</button></div>
+      <details class="sub"><summary>Mostra il testo del prompt</summary><pre id="f4" class="code">Esegui il master prompt prompts/formati/F03_prima-dopo.md per questo contenuto, con le variabili qui sotto.
+Non ci sono clip da usare: cattura tu il sito con prompts/formati/tools/capture_site.js (banner cookie su “Rifiuta”, nessun form, nessun login).
+Output in out/2026-12-16_prima-dopo-propaganda/.
+
+VARIABILI
+CONTENUTO_SLUG:        2026-12-16_prima-dopo-propaganda
+CARTELLA_CLIP:         ./clips/2026-12-16_prima-dopo-propaganda/
+CARTELLA_OUTPUT:       ./out/2026-12-16_prima-dopo-propaganda/
+PROGETTO / CLIENTE:    propagandaadv.com (prima) vs staging.propagandaadv.com (dopo)
+SETTORE:               agenzia
+URL_SITO:              https://propagandaadv.com/ → https://staging.propagandaadv.com/
+HOOK_PRINCIPALE:       Il nostro sito faceva questo. Ora fa questo.
+HOOK_ALTERNATIVI:      Abbiamo rifatto il nostro sito: ecco la differenza  |  Stessa agenzia. Sito completamente nuovo.
+SEZIONI_DA_EVIDENZIARE: Cambiamenti da verificare nella cattura (es. struttura menu, gerarchia hero, call to action)
+LIVELLO_CTA:           C
+CTA_TESTO:             Ti piacerebbe vedere come starebbe il tuo? Anteprima gratuita: scrivi SITO
+DATI_REALI:            nessun numero. I cambiamenti citati devono essere visibili nei frame.
+HANDLE_FIRMA:          @propagandaadv____ (TikTok: @propagandaadv0)
+LINK_BIO:              https://calendly.com/info-43026/presentazione-per-sito-web
+AUDIO:                 nessuno nel file; si aggiunge in app
+
+TESTI E STRUTTURA
+- Hook (0–2 s): Il nostro sito faceva questo. Ora fa questo.
+- Etichette: PRIMA / DOPO
+- Callout: 3 cambiamenti **visibili** (da verificare nei frame)
+- End card: «Ti piacerebbe vedere come starebbe il tuo? Anteprima gratuita: scrivi SITO» · @propagandaadv____
+
+Regole: nessun claim fuori da DATI_REALI, nessun dato personale a schermo, nessuna musica nel file. Prima di consegnare mostrami lo storyboard, la preview a bassa risoluzione e il report del controllo qualità.</pre></details>
+    </div>
+  </section>
+</article>
+<article class="card" id="uscita-5">
+  <header class="ch">
+    <div class="date"><span class="dow">ven</span><span class="dd">18</span><span class="mm">dic</span></div>
+    <div class="head">
+      <h3>Dal brief al sito: la fase di design, giorni 11–25</h3>
+      <div class="meta"><span class="pill fmt">F04 Metodo</span><span class="pill ">Fiducia</span><span class="pill ctaA">CTA A</span><span class="pill ">18:30 · IG, FB, TikTok</span></div>
+      <p class="hook"><b>Hook:</b> Prima di scrivere una riga di codice, il sito è già disegnato.</p>
+    </div>
+  </header>
+  <div class="cols">
+    <section class="provide">
+      <h4>Cosa devi fornire</h4>
+      <ul class="checks"><li><label><input type="checkbox" data-key="u5-p0"><span><span class="t">Registrazione schermo di Figma di un progetto reale: 30–45 s, schermo intero, zoom alto, mouse lento, senza nomi di clienti non autorizzati né commenti interni. File: 01_figma.mp4</span><span class="due">entro mer 16/12</span></span></label></li><li><label><input type="checkbox" data-key="u5-p1"><span><span class="t">Voice memo facoltativo di 15–20 s che spiega una scelta concreta (“qui ho spostato il pulsante perché…”). File: 02_voce.m4a</span><span class="due">entro mer 16/12</span></span></label></li><li><label><input type="checkbox" data-key="u5-p2"><span><span class="t">Rivedi video, cover e caption (15 minuti).</span><span class="due">entro gio 17/12</span></span></label></li></ul>
+      
+    </section>
+    <section class="dl">
+      <h4>Scadenze</h4>
+      <table><tbody><tr><td>Clip in clips/2026-12-18_metodo-fase-design/</td><td class="when">mer 16/12, 18:00</td></tr><tr><td>Produzione con Claude Code</td><td class="when">gio 17/12, 18:00</td></tr><tr><td>Pubblicazione</td><td class="when">ven 18/12, 18:30</td></tr></tbody></table>
+      <p class="note">Prepara un file Figma “da mostrare”: lavoro finito, livelli in ordine, nessun commento.</p>
+      <p class="links"><a href="https://app.clickup.com/t/1amubx2c0wm" target="_blank" rel="noopener">Task su ClickUp</a></p>
+    </section>
+  </div>
+  <section class="prompt">
+    <h4>Prompt per Claude Code</h4>
+    <div class="pbox">
+      <div class="prow"><div><b>Comando rapido</b><p class="small">Se Claude Code è aperto nella cartella del progetto.</p></div>
+        <button type="button" class="copy" data-target="q5">Copia</button></div>
+      <pre id="q5" class="code">Esegui prompts/contenuti/2026-12-18_metodo-fase-design.md</pre>
+    </div>
+    <div class="pbox">
+      <div class="prow"><div><b>Prompt completo</b><p class="small">Autosufficiente: incollalo così com’è.</p></div>
+        <button type="button" class="copy" data-target="f5">Copia</button></div>
+      <details class="sub"><summary>Mostra il testo del prompt</summary><pre id="f5" class="code">Esegui il master prompt prompts/formati/F04_metodo-processo.md per questo contenuto, con le variabili qui sotto.
+Usa le clip in clips/2026-12-18_metodo-fase-design/ (le ho caricate).
+Output in out/2026-12-18_metodo-fase-design/.
+
+VARIABILI
+CONTENUTO_SLUG:        2026-12-18_metodo-fase-design
+CARTELLA_CLIP:         ./clips/2026-12-18_metodo-fase-design/
+CARTELLA_OUTPUT:       ./out/2026-12-18_metodo-fase-design/
+PROGETTO / CLIENTE:    Un progetto reale in Figma, scelto da Giovanni (con consenso)
+SETTORE:               —
+URL_SITO:              — (Figma)
+HOOK_PRINCIPALE:       Prima di scrivere una riga di codice, il sito è già disegnato.
+HOOK_ALTERNATIVI:      Come passiamo dal brief al sito in 30 giorni — fase 3  |  Il design di un sito si decide prima del codice
+SEZIONI_DA_EVIDENZIARE: Fase &quot;Design e interfaccia&quot;: anteprima grafica, esperienza utente, gerarchia visiva, call to action (testi del metodo sul sito)
+LIVELLO_CTA:           A
+CTA_TESTO:             Segui: una fase del percorso ogni settimana
+DATI_REALI:            Percorso standard 30 giorni: giorno 0 kickoff · 1–10 analisi · 11–25 design e sviluppo · 26–30 test, go-live, formazione (dal sito).
+HANDLE_FIRMA:          @propagandaadv____ (TikTok: @propagandaadv0)
+LINK_BIO:              https://calendly.com/info-43026/presentazione-per-sito-web
+AUDIO:                 nessuno nel file; si aggiunge in app
+
+TESTI E STRUTTURA
+- Hook (0–2,5 s): Prima di scrivere una riga di codice, il sito è già disegnato.
+- Indicatore: Fase 3 «Design e interfaccia» · Giorni 11–25
+- FRASE_CHIAVE: «Il design nasce già pensato per convertire, non solo per piacere»
+- End card: «Segui: una fase del percorso ogni settimana» · @propagandaadv____
+
+Regole: nessun claim fuori da DATI_REALI, nessun dato personale a schermo, nessuna musica nel file. Prima di consegnare mostrami lo storyboard, la preview a bassa risoluzione e il report del controllo qualità.</pre></details>
+    </div>
+  </section>
+</article>
+<article class="card" id="uscita-6">
+  <header class="ch">
+    <div class="date"><span class="dow">lun</span><span class="dd">21</span><span class="mm">dic</span></div>
+    <div class="head">
+      <h3>Gruppo Iride Acque: sito vetrina</h3>
+      <div class="meta"><span class="pill fmt">F01 Website Showcase</span><span class="pill ">Scoperta</span><span class="pill ctaA">CTA A</span><span class="pill ">18:30 · IG, FB, TikTok</span></div>
+      <p class="hook"><b>Hook:</b> Si decide dopo aver guardato la cattura: una frase su ciò che il sito mostra davvero.</p>
+    </div>
+  </header>
+  <div class="cols">
+    <section class="provide">
+      <h4>Cosa devi fornire</h4>
+      <ul class="checks"><li><label><input type="checkbox" data-key="u6-p0"><span><span class="t">Conferma il sito dello slot: Gruppo Iride Acque (https://gruppoirideacque.com/) oppure un sito Vercel confermato (cliente, prospect con consenso o concept anonimizzato). Nessuna clip da registrare.</span><span class="due">entro gio 17/12</span></span></label></li><li><label><input type="checkbox" data-key="u6-p1"><span><span class="t">Rivedi video, cover e caption (10 minuti).</span><span class="due">entro ven 18/12</span></span></label></li></ul>
+      
+    </section>
+    <section class="dl">
+      <h4>Scadenze</h4>
+      <table><tbody><tr><td>Conferma sito dello slot</td><td class="when">gio 17/12, 18:00</td></tr><tr><td>Produzione con Claude Code</td><td class="when">ven 18/12, 18:00</td></tr><tr><td>Pubblicazione</td><td class="when">lun 21/12, 18:30</td></tr></tbody></table>
+      <p class="note">Slot flessibile. La scheda di Iride ha poche informazioni: nessun claim, il testo si scrive guardando i frame. Regola siti Vercel in 01_analisi/siti_vercel.md.</p>
+      <p class="links"><a href="https://app.clickup.com/t/1amubx2c0wn" target="_blank" rel="noopener">Task su ClickUp</a></p>
+    </section>
+  </div>
+  <section class="prompt">
+    <h4>Prompt per Claude Code</h4>
+    <div class="pbox">
+      <div class="prow"><div><b>Comando rapido</b><p class="small">Se Claude Code è aperto nella cartella del progetto.</p></div>
+        <button type="button" class="copy" data-target="q6">Copia</button></div>
+      <pre id="q6" class="code">Esegui prompts/contenuti/2026-12-21_iride-acque-showcase.md</pre>
+    </div>
+    <div class="pbox">
+      <div class="prow"><div><b>Prompt completo</b><p class="small">Autosufficiente: incollalo così com’è.</p></div>
+        <button type="button" class="copy" data-target="f6">Copia</button></div>
+      <details class="sub"><summary>Mostra il testo del prompt</summary><pre id="f6" class="code">Esegui il master prompt prompts/formati/F01_website-showcase.md per questo contenuto, con le variabili qui sotto.
+Non ci sono clip da usare: cattura tu il sito con prompts/formati/tools/capture_site.js (banner cookie su “Rifiuta”, nessun form, nessun login).
+Output in out/2026-12-21_iride-acque-showcase/.
+
+VARIABILI
+CONTENUTO_SLUG:        2026-12-21_iride-acque-showcase
+CARTELLA_CLIP:         ./clips/2026-12-21_iride-acque-showcase/
+CARTELLA_OUTPUT:       ./out/2026-12-21_iride-acque-showcase/
+PROGETTO / CLIENTE:    Gruppo Iride Acque — https://gruppoirideacque.com/
+SETTORE:               servizi
+URL_SITO:              https://gruppoirideacque.com/
+HOOK_PRINCIPALE:       (si decide dopo aver guardato la cattura: una frase su ciò che il sito mostra davvero)
+HOOK_ALTERNATIVI:      Un sito vetrina progettato per essere chiaro  |  Come si organizza un sito aziendale (sezioni reali)
+SEZIONI_DA_EVIDENZIARE: da definire dalla cattura (la scheda progetto sul sito è quasi vuota)
+LIVELLO_CTA:           A
+CTA_TESTO:             Segui per altri siti realizzati
+DATI_REALI:            nessun numero né dettaglio: la scheda non ne contiene. **Nessun claim**: il copy si scrive solo guardando i frame.
+HANDLE_FIRMA:          @propagandaadv____ (TikTok: @propagandaadv0)
+LINK_BIO:              https://calendly.com/info-43026/presentazione-per-sito-web
+AUDIO:                 nessuno nel file; si aggiunge in app
+
+TESTI E STRUTTURA
+- Hook (0–2 s): (si decide dopo aver guardato la cattura: una frase su ciò che il sito mostra davvero)
+- Callout 1–3: nomi reali delle sezioni → da definire dalla cattura (la scheda progetto sul sito è quasi vuota)
+- End card: «Segui per altri siti realizzati» · @propagandaadv____
+
+Regole: nessun claim fuori da DATI_REALI, nessun dato personale a schermo, nessuna musica nel file. Prima di consegnare mostrami lo storyboard, la preview a bassa risoluzione e il report del controllo qualità.</pre></details>
+    </div>
+  </section>
+</article>
+<article class="card" id="uscita-7">
+  <header class="ch">
+    <div class="date"><span class="dow">mer</span><span class="dd">23</span><span class="mm">dic</span></div>
+    <div class="head">
+      <h3>Il sito non è finito quando va online</h3>
+      <div class="meta"><span class="pill fmt">F02 Volto + sito</span><span class="pill ">Fiducia → Conversione</span><span class="pill ctaC">CTA C</span><span class="pill ">18:30 · IG, FB, TikTok</span></div>
+      <p class="hook"><b>Hook:</b> Il tuo sito non è finito il giorno in cui va online.</p>
+    </div>
+  </header>
+  <div class="cols">
+    <section class="provide">
+      <h4>Cosa devi fornire</h4>
+      <ul class="checks"><li><label><input type="checkbox" data-key="u7-p0"><span><span class="t">3 take selfie verticali 9:16 dello script (20–35 s ciascuno): luce naturale, telefono fermo, audio acceso. File: 01_take1.mp4, 02_take2.mp4, 03_take3.mp4</span><span class="due">entro lun 21/12</span></span></label></li><li><label><input type="checkbox" data-key="u7-p1"><span><span class="t">1 take dell’hook (3–4 s). File: 04_hook.mp4</span><span class="due">entro lun 21/12</span></span></label></li><li><label><input type="checkbox" data-key="u7-p2"><span><span class="t">Adatta lo script alle tue parole (bozza nel riquadro sotto).</span><span class="due">entro lun 21/12</span></span></label></li><li><label><input type="checkbox" data-key="u7-p3"><span><span class="t">Rivedi video, cover e caption (15 minuti).</span><span class="due">entro mar 22/12</span></span></label></li></ul>
+      <details class="sub"><summary>Bozza dello script da adattare</summary><pre class="plain">Un sito non è finito il giorno in cui va online.
+Quel giorno inizia la parte che conta: capire come lo usano le persone.
+Si guardano i numeri, si correggono le cose che non funzionano, si migliorano velocità e struttura.
+Un sito è come un negozio: l’inaugurazione è solo l’inizio.
+E se il tuo non lo guarda nessuno da anni, è come un negozio con le luci spente.
+Se vuoi vedere come potrebbe essere il tuo nuovo sito, ti facciamo un’anteprima gratuita: scrivimi SITO.</pre></details>
+    </section>
+    <section class="dl">
+      <h4>Scadenze</h4>
+      <table><tbody><tr><td>Clip in clips/2026-12-23_dopo-il-lancio/</td><td class="when">lun 21/12, 18:00</td></tr><tr><td>Produzione con Claude Code</td><td class="when">mar 22/12, 18:00</td></tr><tr><td>Pubblicazione</td><td class="when">mer 23/12, 18:30</td></tr></tbody></table>
+      <p class="note">23/12 è a ridosso del Natale: la reach può essere più bassa. Valuta di spostare l’uscita a martedì 22/12.</p>
+      <p class="links"><a href="https://app.clickup.com/t/1amubx2c0wp" target="_blank" rel="noopener">Task su ClickUp</a></p>
+    </section>
+  </div>
+  <section class="prompt">
+    <h4>Prompt per Claude Code</h4>
+    <div class="pbox">
+      <div class="prow"><div><b>Comando rapido</b><p class="small">Se Claude Code è aperto nella cartella del progetto.</p></div>
+        <button type="button" class="copy" data-target="q7">Copia</button></div>
+      <pre id="q7" class="code">Esegui prompts/contenuti/2026-12-23_dopo-il-lancio.md</pre>
+    </div>
+    <div class="pbox">
+      <div class="prow"><div><b>Prompt completo</b><p class="small">Autosufficiente: incollalo così com’è.</p></div>
+        <button type="button" class="copy" data-target="f7">Copia</button></div>
+      <details class="sub"><summary>Mostra il testo del prompt</summary><pre id="f7" class="code">Esegui il master prompt prompts/formati/F02_volto-e-sito.md per questo contenuto, con le variabili qui sotto.
+Usa le clip in clips/2026-12-23_dopo-il-lancio/ (le ho caricate).
+Output in out/2026-12-23_dopo-il-lancio/.
+
+VARIABILI
+CONTENUTO_SLUG:        2026-12-23_dopo-il-lancio
+CARTELLA_CLIP:         ./clips/2026-12-23_dopo-il-lancio/
+CARTELLA_OUTPUT:       ./out/2026-12-23_dopo-il-lancio/
+PROGETTO / CLIENTE:    Esempio a scelta (Magface o Come una volta) come B-roll
+SETTORE:               —
+URL_SITO:              https://www.magface.it/
+HOOK_PRINCIPALE:       Il tuo sito non è finito il giorno in cui va online.
+HOOK_ALTERNATIVI:      Cosa succede dopo il lancio di un sito  |  Un sito va misurato e migliorato: ecco come
+SEZIONI_DA_EVIDENZIARE: —
+LIVELLO_CTA:           C
+CTA_TESTO:             Anteprima del tuo nuovo sito gratuita: scrivi SITO
+DATI_REALI:            Dal sito: dopo il go-live si monitorano i KPI, si correggono le criticità e si fanno ottimizzazioni continue su performance, SEO e conversioni. Nessun numero.
+HANDLE_FIRMA:          @propagandaadv____ (TikTok: @propagandaadv0)
+LINK_BIO:              https://calendly.com/info-43026/presentazione-per-sito-web
+AUDIO:                 nessuno nel file; si aggiunge in app
+
+TESTI E STRUTTURA
+- Hook (0–2,5 s): Il tuo sito non è finito il giorno in cui va online.
+- Parole chiave a schermo: 1 per punto (3 punti)
+- End card: «Anteprima del tuo nuovo sito gratuita: scrivi SITO» · @propagandaadv____
+
+**SCRIPT (bozza da adattare):**
+&gt; Un sito non è finito il giorno in cui va online.
+&gt; Quel giorno inizia la parte che conta: capire come lo usano le persone.
+&gt; Si guardano i numeri, si correggono le cose che non funzionano, si migliorano velocità e struttura.
+&gt; Un sito è come un negozio: l&#x27;inaugurazione è solo l&#x27;inizio.
+&gt; E se il tuo non lo guarda nessuno da anni, è come un negozio con le luci spente.
+&gt; Se vuoi vedere come potrebbe essere il tuo nuovo sito, ti facciamo un&#x27;anteprima gratuita: scrivimi SITO.
+
+Regole: nessun claim fuori da DATI_REALI, nessun dato personale a schermo, nessuna musica nel file. Prima di consegnare mostrami lo storyboard, la preview a bassa risoluzione e il report del controllo qualità.</pre></details>
+    </div>
+  </section>
+</article>
+
+<h2 id="revisioni">Revisioni del lunedì</h2>
+<ul class="rev"><li><span class="when">lun 07/12, 9:30</span><a href="https://app.clickup.com/t/1amubx2c0wq" target="_blank" rel="noopener">Revisione settimana 1</a></li><li><span class="when">lun 14/12, 9:30</span><a href="https://app.clickup.com/t/1amubx2c0wr" target="_blank" rel="noopener">Revisione settimana 2</a></li><li><span class="when">lun 21/12, 9:30</span><a href="https://app.clickup.com/t/1amubx2c0wt" target="_blank" rel="noopener">Revisione settimana 3</a></li><li><span class="when">lun 28/12, 9:30</span><a href="https://app.clickup.com/t/1amubx2c0wu" target="_blank" rel="noopener">Revisione settimana 4 e piano di gennaio</a></li></ul>
+
+<footer>Fonti: staging.propagandaadv.com e analisi del reference in <code>social-propaganda/01_analisi/</code>. I prompt completi sono costruiti dai file in <code>social-propaganda/prompts/contenuti/</code>. Le caselle spuntate restano solo su questo browser.</footer>
+</div>
+
+<script>
+(function(){
+  var KEY='pa-cal-v1';
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+  var st=load(), boxes=[].slice.call(document.querySelectorAll('input[type=checkbox][data-key]'));
+  function upd(){
+    var n=boxes.filter(function(b){return b.checked}).length;
+    document.getElementById('pcount').textContent=n+' di '+boxes.length+' cose fatte';
+    document.getElementById('pbar').style.width=(boxes.length?Math.round(100*n/boxes.length):0)+'%';
+  }
+  boxes.forEach(function(b){
+    b.checked=!!st[b.dataset.key];
+    b.addEventListener('change',function(){st[b.dataset.key]=b.checked;save(st);upd()});
+  });
+  upd();
+
+  function fallback(el){
+    var r=document.createRange(); r.selectNodeContents(el);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    try{return document.execCommand('copy')}catch(e){return false}
+  }
+  [].slice.call(document.querySelectorAll('button.copy')).forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var el=document.getElementById(btn.dataset.target), txt=el.textContent;
+      var det=el.closest('details'); var wasOpen=det?det.open:true;
+      if(det) det.open=true;
+      function ok(){btn.textContent='Copiato';btn.classList.add('done');setTimeout(function(){btn.textContent='Copia';btn.classList.remove('done')},1800)}
+      function ko(){var done=fallback(el); if(done){ok()} else {btn.textContent='Seleziona e copia';setTimeout(function(){btn.textContent='Copia'},2500)}}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,ko)} else {ko()}
+      if(det&&!wasOpen){setTimeout(function(){det.open=false},2600)}
+    });
+  });
+})();
+</script>

@@ -1,7 +1,8 @@
 # Piano editoriale social — Propaganda Adv (design e siti)
 
 Fonte editoriale: **staging.propagandaadv.com** · Reference: @ayzz.thedesigner (analisi in `01_analisi/`).
-Stato: **piano pronto, in attesa di approvazione.** Nessuna task è stata creata su ClickUp.
+Stato: **piano approvato da Giovanni (30/11/2026).** Task create su ClickUp nella lista "Piano Editoriale Social — Dicembre 2026" (7 uscite con 3 sottotask ciascuna + 4 revisioni del lunedì).
+Calendario operativo (cosa fornire, scadenze, prompt da copiare): `03_calendario/calendario_operativo.html`.
 
 ## Struttura
 ```
