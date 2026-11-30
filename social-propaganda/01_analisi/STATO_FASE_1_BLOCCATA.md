@@ -7,7 +7,7 @@ Data verifica: 2026-11-30
 |---|---|
 | https://www.instagram.com/ayzz.thedesigner/ | HTTP 200 ma solo pagina di login Instagram: nessun post, numero, caption o durata leggibile |
 | https://www.instagram.com/propagandaadv____/ | idem (login wall) |
-| https://propagandaadv.com | leggibile (vedi `fonti_sito_propaganda.md`) |
+| https://propagandaadv.com | leggibile (vedi `fonti_staging_propaganda.md`) |
 
 L'ambiente cloud non ha una sessione Instagram autenticata né un browser collegato al tuo computer.
 Come da regola del piano **non ricostruisco nulla a memoria**: nessun post, numero o formato del creator è stato inventato.
