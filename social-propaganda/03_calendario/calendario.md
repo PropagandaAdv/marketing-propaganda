@@ -37,3 +37,14 @@ Piattaforme: Instagram + Facebook (cross-post) + TikTok `@propagandaadv0`.
 - Tempo di Giovanni: ≈ 10 min (sett. 1), ≈ 65 min (2), ≈ 50 min (3), ≈ 55 min (4).
 - Progetti usati: Magface, Biochem Solution, Come una volta, Gruppo Iride Acque, sito Propaganda Adv. Tutti reali; clienti citabili per consenso di Giovanni (30/11/2026).
 - Dal 24/12 al 6/01 il calendario va rivisto per le festività.
+
+## Lista d'attesa — siti da Vercel (NON in calendario finché non confermati)
+Regola: un sito Vercel entra in calendario solo se Giovanni conferma che è cliente acquisito, prospect con consenso o concept da anonimizzare (vedi `01_analisi/siti_vercel.md`).
+| Sito | Valutazione | Stato |
+|---|---|---|
+| Designic Milano | forte (F01) | da confermare |
+| Passione Casa Parma | forte (F01/F02) | da confermare |
+| Alpha Nova Capital | forte, riservatezza | da confermare (benestare esplicito) |
+| SymbiosTech | media | lista d'attesa |
+| Redline | escluso (credenziali demo visibili) | escluso |
+Slot disponibile al primo via libera: **lun 21/12** (oggi Gruppo Iride Acque, che ha poche informazioni).
