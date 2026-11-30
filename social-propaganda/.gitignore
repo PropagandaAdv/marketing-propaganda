@@ -1,0 +1,7 @@
+out/*/work/frames/
+out/*/work/chk/
+out/*/work/qa/
+out/*/work/*.png
+out/*/work/*.mp4
+out/*/work/frames.json
+out/*/work/concat.txt
